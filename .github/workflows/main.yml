@@ -1,0 +1,22 @@
+
+name: RDP 
+
+on: workflow_dispatch
+
+jobs:
+  rdp:
+    runs-on: windows-latest
+    timeout-minutes: 860
+
+    steps:
+      - name: Enable RDP
+        run: |
+          net user runneradmin P@ssw0rd! /add
+          net localgroup administrators runneradmin /add
+          reg add "HKLM\System\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 0 /f
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Start Tunnel (Cloudflared)
+        run: |
+          choco install cloudflared -y
+          cloudflared tunnel --url rdp://localhost:3389
